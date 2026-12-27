@@ -10,6 +10,7 @@ import hostRoutes from "./routes/host.routes.js";
 import settingsRoutes from "./routes/settings.routes.js";
 import vmRoutes from "./routes/vm.routes.js";
 import tenantRoutes from "./routes/tenant.routes.js";
+import eventRoutes from "./routes/event.routes.js";
 import VM from "./models/VM.js";
 import EventLog from "./models/EventLog.js";
 
@@ -54,6 +55,7 @@ app.use("/api/hosts", hostRoutes);
 app.use("/api/settings", settingsRoutes);
 app.use("/api/vms", vmRoutes);
 app.use("/api/tenants", tenantRoutes);
+app.use("/api/events", eventRoutes);
 
 const PORT = process.env.PORT || 5000;
 
