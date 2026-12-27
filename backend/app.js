@@ -3,6 +3,7 @@ import cors from "cors";
 import dotenv from "dotenv";
 import { execSync } from "node:child_process";
 import connectDB from "./config/db.js";
+import initializeSystem from "./services/initializeSystem.js";
 
 dotenv.config();
 
@@ -45,6 +46,7 @@ const PORT = process.env.PORT || 5000;
 const startServer = async () => {
   try {
     await connectDB();
+    await initializeSystem();
 
     app.listen(PORT, () => {
       console.log(`NimbusLab server running on port ${PORT}`);
