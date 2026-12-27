@@ -1,0 +1,51 @@
+import VM from "../models/VM.js";
+import {
+  createVirtualMachine
+} from "../services/vm.service.js";
+
+export const createVM = async (req, res) => {
+  try {
+    const result = await createVirtualMachine(
+      req.body,
+      req.user
+    );
+
+    const { statusCode, ...response } = result;
+
+    res.status(statusCode).json(response);
+  } catch (error) {
+    console.error("VM creation failed:", error.message);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to create virtual machine"
+    });
+  }
+};
+
+export const getVMs = async (req, res) => {
+  try {
+    const filter =
+      req.user.role === "admin"
+        ? {}
+        : { tenant: req.user._id };
+
+    const vms = await VM.find(filter)
+      .populate("tenant", "name email")
+      .populate("host", "name status")
+      .sort({ createdAt: -1 });
+
+    res.json({
+      success: true,
+      count: vms.length,
+      vms
+    });
+  } catch (error) {
+    console.error("VM retrieval failed:", error.message);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to retrieve virtual machines"
+    });
+  }
+};

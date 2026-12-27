@@ -2,8 +2,11 @@ import Host from "../models/Host.js";
 import VM from "../models/VM.js";
 import SYSTEM_CONFIG from "../config/system.js";
 
-export const getHostResources = async () => {
-  const hosts = await Host.find().sort({ name: 1 }).lean();
+export const getHostResources = async (session = null) => {
+  const hosts = await Host.find()
+    .sort({ name: 1 })
+    .session(session)
+    .lean();
 
   const vms = await VM.find({
     status: {
@@ -12,7 +15,7 @@ export const getHostResources = async () => {
         SYSTEM_CONFIG.VM_STATUS.STOPPED
       ]
     }
-  }).lean();
+  }).session(session).lean();
 
   return hosts.map((host) => {
     const hostVMs = vms.filter(

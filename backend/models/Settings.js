@@ -12,6 +12,10 @@ const settingsSchema = new mongoose.Schema(
       type: String,
       enum: SYSTEM_CONFIG.PLACEMENT_POLICIES,
       default: SYSTEM_CONFIG.DEFAULT_PLACEMENT_POLICY
+    },
+    allocationVersion: {
+      type: Number,
+      default: 0
     }
   },
   {

@@ -8,6 +8,9 @@ import initializeAdmin from "./services/initializeAdmin.js";
 import authRoutes from "./routes/auth.routes.js";
 import hostRoutes from "./routes/host.routes.js";
 import settingsRoutes from "./routes/settings.routes.js";
+import vmRoutes from "./routes/vm.routes.js";
+import VM from "./models/VM.js";
+import EventLog from "./models/EventLog.js";
 
 dotenv.config();
 
@@ -48,6 +51,7 @@ app.get("/health", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/hosts", hostRoutes);
 app.use("/api/settings", settingsRoutes);
+app.use("/api/vms", vmRoutes);
 
 const PORT = process.env.PORT || 5000;
 
@@ -60,6 +64,11 @@ const startServer = async () => {
     await connectDB();
     await initializeSystem();
     await initializeAdmin();
+
+    await Promise.all([
+      VM.init(),
+      EventLog.init()
+    ]);
 
     app.listen(PORT, () => {
       console.log(`NimbusLab server running on port ${PORT}`);
