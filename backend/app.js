@@ -4,6 +4,8 @@ import dotenv from "dotenv";
 import { execSync } from "node:child_process";
 import connectDB from "./config/db.js";
 import initializeSystem from "./services/initializeSystem.js";
+import initializeAdmin from "./services/initializeAdmin.js";
+import authRoutes from "./routes/auth.routes.js";
 
 dotenv.config();
 
@@ -41,12 +43,19 @@ app.get("/health", (req, res) => {
   });
 });
 
+app.use("/api/auth", authRoutes);
+
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
   try {
+    if (!process.env.JWT_SECRET) {
+      throw new Error("JWT_SECRET is missing");
+    }
+
     await connectDB();
     await initializeSystem();
+    await initializeAdmin();
 
     app.listen(PORT, () => {
       console.log(`NimbusLab server running on port ${PORT}`);
