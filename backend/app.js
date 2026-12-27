@@ -1,0 +1,46 @@
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+import { execSync } from "node:child_process";
+
+dotenv.config();
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+const getCommitHash = () => {
+  if (process.env.RENDER_GIT_COMMIT) {
+    return process.env.RENDER_GIT_COMMIT.slice(0, 7);
+  }
+
+  try {
+    return execSync("git rev-parse --short HEAD", {
+      stdio: ["ignore", "pipe", "ignore"]
+    }).toString().trim();
+  } catch {
+    return "unknown";
+  }
+};
+
+app.get("/", (req, res) => {
+  res.json({
+    success: true,
+    message: "NimbusLab API is running"
+  });
+});
+
+app.get("/health", (req, res) => {
+  res.json({
+    roll_no: process.env.ROLL_NO,
+    problem: Number(process.env.PROBLEM_NO),
+    commit: getCommitHash()
+  });
+});
+
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log(`NimbusLab server running on port ${PORT}`);
+});
