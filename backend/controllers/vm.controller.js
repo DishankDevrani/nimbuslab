@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import VM from "../models/VM.js";
 import {
   createVirtualMachine
@@ -52,6 +53,50 @@ export const getVMs = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Failed to retrieve virtual machines"
+    });
+  }
+};
+
+export const getVMById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid VM ID"
+      });
+    }
+
+    const filter = {
+      _id: id
+    };
+
+    if (req.user.role !== "admin") {
+      filter.tenant = req.user._id;
+    }
+
+    const vm = await VM.findOne(filter)
+      .populate("tenant", "name email")
+      .populate("host", "name status");
+
+    if (!vm) {
+      return res.status(404).json({
+        success: false,
+        message: "Virtual machine not found"
+      });
+    }
+
+    res.json({
+      success: true,
+      vm
+    });
+  } catch (error) {
+    console.error("VM retrieval failed:", error.message);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to retrieve virtual machine"
     });
   }
 };
