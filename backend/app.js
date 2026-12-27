@@ -6,6 +6,7 @@ import connectDB from "./config/db.js";
 import initializeSystem from "./services/initializeSystem.js";
 import initializeAdmin from "./services/initializeAdmin.js";
 import authRoutes from "./routes/auth.routes.js";
+import hostRoutes from "./routes/host.routes.js";
 
 dotenv.config();
 
@@ -44,6 +45,7 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/hosts", hostRoutes);
 
 const PORT = process.env.PORT || 5000;
 
