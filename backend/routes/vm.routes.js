@@ -1,7 +1,8 @@
 import express from "express";
 import {
   createVM,
-  getVMs
+  getVMs,
+  updateVM
 } from "../controllers/vm.controller.js";
 import {
   protect
@@ -11,5 +12,6 @@ const router = express.Router();
 
 router.post("/", protect, createVM);
 router.get("/", protect, getVMs);
+router.patch("/:id", protect, updateVM);
 
 export default router;

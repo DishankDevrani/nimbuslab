@@ -2,6 +2,9 @@ import VM from "../models/VM.js";
 import {
   createVirtualMachine
 } from "../services/vm.service.js";
+import {
+  updateVMLifecycle
+} from "../services/lifecycle.service.js";
 
 export const createVM = async (req, res) => {
   try {
@@ -46,6 +49,27 @@ export const getVMs = async (req, res) => {
     res.status(500).json({
       success: false,
       message: "Failed to retrieve virtual machines"
+    });
+  }
+};
+
+export const updateVM = async (req, res) => {
+  try {
+    const result = await updateVMLifecycle(
+      req.params.id,
+      req.body?.action,
+      req.user
+    );
+
+    const { statusCode, ...response } = result;
+
+    res.status(statusCode).json(response);
+  } catch (error) {
+    console.error("VM lifecycle update failed:", error.message);
+
+    res.status(500).json({
+      success: false,
+      message: "Failed to update virtual machine"
     });
   }
 };
