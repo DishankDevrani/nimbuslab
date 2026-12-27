@@ -5,11 +5,14 @@ import {
 import {
   updateVMLifecycle
 } from "../services/lifecycle.service.js";
+import {
+  migrateVirtualMachine
+} from "../services/migration.service.js";
 
 export const createVM = async (req, res) => {
   try {
     const result = await createVirtualMachine(
-      req.body,
+      req.body || {},
       req.user
     );
 
@@ -55,17 +58,29 @@ export const getVMs = async (req, res) => {
 
 export const updateVM = async (req, res) => {
   try {
-    const result = await updateVMLifecycle(
-      req.params.id,
-      req.body?.action,
-      req.user
-    );
+    const { action, targetHostId } = req.body || {};
+
+    let result;
+
+    if (action === "migrate") {
+      result = await migrateVirtualMachine(
+        req.params.id,
+        targetHostId,
+        req.user
+      );
+    } else {
+      result = await updateVMLifecycle(
+        req.params.id,
+        action,
+        req.user
+      );
+    }
 
     const { statusCode, ...response } = result;
 
     res.status(statusCode).json(response);
   } catch (error) {
-    console.error("VM lifecycle update failed:", error.message);
+    console.error("VM update failed:", error.message);
 
     res.status(500).json({
       success: false,
